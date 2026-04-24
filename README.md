@@ -1,64 +1,147 @@
-# Python Programming with Rasterio
-## Assignment
-## Worth: 40 points
+# Assignment: Python Programming with Rasterio
+## Worth: 40 Points
 
-In this assignment you will learn about the `rasterio` library. You will use a Landsat scene stores in a public AWS bucket. 
+## Overview
 
+`rasterio` is the standard Python library for reading, writing, and analyzing geospatial raster data. While geopandas handles vector data (points, lines, polygons with attributes), rasterio handles raster data — grids of pixels where each cell stores a numeric value representing something measured at that location: elevation, temperature, satellite reflectance, land cover class, etc.
 
-### Background
-[`rasterio`](https://rasterio.readthedocs.io/en/latest/) is the most popular python library for reading and manipulating geospatial raster datasets. The `gdal` wrapper for python is also widely used but `rasterio` is considered more "pythonic". 
+In this assignment you will work with a real **Landsat 8** multispectral satellite scene stored in a public AWS S3 bucket. You will stream data directly from the cloud, explore raster metadata, calculate vegetation and water spectral indices, and reproject the data to a local coordinate system.
 
-Be sure to install the following libraries if you haven't already (current tested versions in parentheses):
-- `rasterio` (1.1.0)
-- `pyproj` (2.6.1.post)
-- `matplotlib` (3.4.3)
+## Prerequisites
 
-Recall that installation can be done in Anaconda Navigator by finding and installing the `rasterio` library in the list of packages.
+- Anaconda with the `geo37` environment
+- The following libraries installed in `geo37`:
+  - `rasterio` (version 1.3 or later recommended)
+  - `pyproj` (version 3.x recommended)
+  - `matplotlib` (already installed)
+  - `numpy` (installed automatically with most scientific Python packages)
 
-### Instructions
-For this assignment we will be following the tutorial at https://geohackweek.github.io/raster/04-workingwithrasters/. As you work through this tutorial, answer the following questions (each question/subquestion is worth equal points). Save all your python code in a file named `landsat.py` and include it in your branch.
+Install `rasterio` and `pyproj` via Anaconda Navigator (search in the `geo37` environment) or via the conda terminal: `conda activate geo37 && conda install -c conda-forge rasterio pyproj`
 
-1. rasterio profile
-When first opening the raster, you are asked to print the profile. What is the python `type` of `src.profile`? 
+## Deliverables
 
-2. Related to `src.profile` above:
-List the key-value pairs and explain what they mean
+Submit a Pull Request from a branch named `rasterio` → `master`. Your branch must contain:
 
-3. What does this line do:
+| File | Points | Description |
+|------|--------|-------------|
+| `README.md` | 10 pts | Your answers to the questions below, written in this file |
+| `screencap_mndwi.png` | 10 pts | Screenshot of the mNDWI overview plot |
+| `screencap_ndvi_difference.png` | 10 pts | Screenshot of the NDVI difference plot (custom colormap) |
+| `landsat.py` | 10 pts | Complete Python script from the tutorial |
+
+---
+
+## Instructions
+
+Work through the tutorial at:
+
+**[geohackweek.github.io/raster/04-workingwithrasters/](https://geohackweek.github.io/raster/04-workingwithrasters/)**
+
+> **Note:** If the geohackweek link is unavailable, a cached version can usually be found at [earthdatascience.org/courses/use-data-open-source-python/intro-raster-data-python/](https://www.earthdatascience.org/courses/use-data-open-source-python/intro-raster-data-python/) which covers the same rasterio concepts.
+
+Save all your Python code in a file named `landsat.py` as you work through the tutorial.
+
+---
+
+## Questions
+
+Answer the following questions directly in this `README.md` file. Edit the file and write your answers below each question, then commit your changes.
+
+### Question 1 — rasterio profile
+After opening the Landsat raster with `rasterio.open()`, print `src.profile`. What Python `type` is `src.profile`?
+
+**Answer:** 
+
+### Question 2 — profile key-value pairs
+List the key-value pairs in `src.profile` and explain what each one means. For example: what does `crs` tell you? What does `transform` describe? What do `width` and `height` represent?
+
+**Answer:**
+
+### Question 3 — masking NoData values
+Explain what the following line does and why it is necessary:
+```python
+thumbnail[thumbnail == 0] = np.nan
 ```
-    thumbnail[thumbnail==0] = np.nan
+
+**Answer:**
+
+### Question 4 — Cloud Optimized GeoTIFF (COG)
+What is a COG and why would you use one instead of a regular GeoTIFF, especially when working with large files stored in cloud storage like AWS S3?
+
+**Answer:**
+
+### Question 5 — Decimation
+What is decimation in the context of raster data? How does rasterio use it to efficiently read overview (reduced-resolution) versions of large rasters?
+
+**Answer:**
+
+### Question 6 — Calculate mNDWI (Independent Task)
+
+The tutorial walks you through calculating NDVI (Normalized Difference Vegetation Index):
+
+`NDVI = (NIR - Red) / (NIR + Red)`
+
+For Landsat 8, Red = Band 4, NIR = Band 5.
+
+Your task: write a function `calc_ndwi()` that calculates the **Modified Normalized Difference Water Index (mNDWI)**:
+
+`mNDWI = (Green - SWIR) / (Green + SWIR)`
+
+For Landsat 8, Green = Band 3, SWIR = Band 6.
+
+Include `calc_ndwi()` in your `landsat.py` script.
+
+**6a.** Paste your `calc_ndwi` function here:
+
+```python
+# paste your function here
 ```
 
-4. What is a `COG` and why would you want to use one?
+**6b.** Take a screenshot of the overview showing the mNDWI result plotted as an image and save it as `screencap_mndwi.png`.
 
+### Question 7 — pyproj
+What is `pyproj` used for? Have you used another library in this course that can accomplish coordinate transformations? Name it and explain how its functionality compares.
 
-5. What is decimation?
+**Answer:**
 
+**Bonus:** Include code in `landsat.py` for projecting a point using a library other than `pyproj` (hint: geopandas can transform individual geometries too).
 
-6. The tutorial walks you through calculating the Normalized Difference Vegetation Index. Modify your function to calculate the Modified Normalized Difference Water Index, or NDWI. This formula uses the Green and SWIR bands which, for Landsat 8, are Band 3 and Band 6 respectively: `mNDWI = (Green - SWIR)/(Green+SWIR)`. 
+### Question 8 — Image coordinates vs. real-world coordinates
+How can you use `rasterio` to translate between image pixel coordinates (row, column) and real-world geographic coordinates (latitude, longitude or projected X, Y)? Name the rasterio method and explain how it works.
 
-    a. Write a function `calc_ndwi` and include it in your `landsat.py` file. 
-    
-    b. Take a screenshot of the overview showing the mNDWI, naming it `screencap_mndwi.png`
+**Answer:**
 
-7. What is `pyproj` used for? Is there another library that you have used that could accomplish this function? 
-Bonus: Include code for projecting a point using a library other than `pyproj`
+### Question 9 — Custom NDVI difference visualization (Independent Task)
 
-8. How can you use `rasterio` to translate between image coordinates and real world coordinates?
+The tutorial produces a 1×3 subplot showing the NDVI difference. Modify the code to produce a **single standalone plot** (not a subplot) of the NDVI difference with:
+- A colormap that was NOT used anywhere in the tutorial (see [matplotlib colormap reference](https://matplotlib.org/stable/gallery/color/colormap_reference.html))
+- A colorbar legend
 
-9. Include a screenshot showing a plot of the NDVI difference plot, but make the plot an individual plot (not a 1x3) and change the color map to anything we haven't used already in this tutorial. Save it as `screencap_ndvi_difference.png`. See [this tutorial for examples](https://matplotlib.org/stable/tutorials/colors/colormaps.html).
+Include the modified code in `landsat.py` and take a screenshot of the output. Save it as `screencap_ndvi_difference.png`.
 
-10. Finally, reproject this to California State Plane, Zone 3, which is a local CRS that managers might use this with. Include this in your `landsat.py` script.
+What colormap did you choose and why?
 
-Save your work as you go as `landsat.py` and include it with your assignment.
+**Answer:**
 
-### Deliverables
+### Question 10 — Reprojection
+Reproject the Landsat scene to **California State Plane Zone 3** (EPSG:2227). Include the reprojection code in `landsat.py`.
 
-You should have answered the questions above (inline with the README.md is best), a single screenshot, and the script you produced:
+Hint: Use `rasterio.warp.reproject()` or `rasterio.warp.calculate_default_transform()` combined with a write operation. The rasterio docs at [rasterio.readthedocs.io/en/latest/topics/reproject.html](https://rasterio.readthedocs.io/en/latest/topics/reproject.html) cover this workflow.
 
-- `README.md` `10 points`
-- `screencap_mndwi.png` `10 points`
-- `screencap_ndvi_difference.png` `10 points`
-- `landsat.py` `10 points` 
- 
-Include those in a branch named `rasterio` and submit a `Pull request` to merge with `master`. Do not merge!
+---
+
+## Submission
+
+1. Add `README.md` (with your answers), `landsat.py`, `screencap_mndwi.png`, and `screencap_ndvi_difference.png` to a branch named `rasterio`
+2. Commit: `Add rasterio assignment — script, screenshots, and answers`
+3. Push and open a Pull Request from `rasterio` → `master`
+4. Do NOT merge — leave the PR open for instructor review
+
+## Troubleshooting
+
+| Problem | Solution |
+|---------|----------|
+| `CPLE_HttpResponseError` when reading from AWS | The public Landsat COG bucket occasionally has access issues. Try again later, or use `GDAL_HTTP_UNSAFESSL=YES` environment variable if on a restricted network |
+| `rasterio.errors.CRSError` during reprojection | Make sure you are using a valid EPSG code. Look up codes at [epsg.io](https://epsg.io) |
+| `ImportError: No module named 'rasterio'` | Install rasterio in the `geo37` conda environment, not the base environment |
+| Very slow reads from AWS | Use the `overview_level` parameter in `rasterio.open()` to read a decimated (lower resolution) overview for testing |
